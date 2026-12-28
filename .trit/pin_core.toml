@@ -1,0 +1,53 @@
+# JuniorDeck/.trit/pin_core.toml
+# SPDX-License-Identifier: MIT
+# Protocol: goldend-osai-omega/1
+
+# Top-level keys read directly by JuniorHome/kernel/registry/pin_state.py
+i2s_map = "gaia_i2s"
+export_i2s_map = "ms_i2s"
+entrypoint = "scripts.deck_port_prod"
+main_ref = "ce21dc6664f36b97a697302c129c3f1fb8be9d5a"
+
+[pin]
+slug = "JuniorDeck"
+repo_class = "federation:active"
+pin_status = "pin:probe-only"
+slot = "none"
+runtime_planes = ["media", "cad"]
+domain = "deck-hid-hardware"
+home_rail = "engr_truss_fea_rail.py"         # JuniorHome Engine Rail #18
+protocol = "goldend-osai-omega/1"
+mcp_manifest = ".trit/mcp.toml"
+gate_cmd = "python3 scripts/deck_port_prod.py"
+
+[tags]
+core_values = [
+  "proto:goldend-osai-omega-1",
+  "math:winsor-p95-trit-i2s",
+  "tier:t0-t1-t2",
+  "net:loopback-127-0-0-1",
+  "mesh:gaia-jsonl",
+  "pq:hashlib-now-mlkem-false",
+  "iface:linux618-cli-mcp",
+  "git:additive-no-actions",
+]
+
+[invariants]
+bind_host = "127.0.0.1"
+rate = 0.05
+junior_svd = 0
+trit_mcu = false
+live = false
+usb_digitizer_in_tree = false
+ue5_launch = false
+usgs_fetch = false
+mint = false
+socket = false
+fetch = false
+model_pull = false
+ml_kem = false
+parquet = false
+hid_on_equity = false
+watts_measured = false
+m4_claimed = false
+ternary_as_key = false
