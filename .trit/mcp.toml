@@ -1,0 +1,154 @@
+# JuniorDeck/.trit/mcp.toml
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 JuniorCloud LLC (cloudcover95).
+# Protocol: goldend-osai-omega/1 | MCP Spec: 2026-07-28
+# Repo-scoped MCP, Mechanical Port, Analog CV/Z Gate, Geode SCAD/DFM & Trit-Waveform manifest.
+
+[protocol]
+id = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+rate = 0.05
+bind_host = "127.0.0.1"
+mesh_dir = "~/.juniorhome/gaia_mesh"
+apply_default = false
+trit_mcu = false                             # No MCU firmware launched in-tree
+live = false                                 # Hardware mount stays gated/offline default
+usb_digitizer_in_tree = false                # USB audio/digitizer stays dark until class-compliant gadget
+ue5_launch = false
+usgs_fetch = false
+ml_kem = false
+docker_default = false
+mint = false
+socket = false
+fetch = false
+model_pull = false
+parquet = false
+hid_on_equity = false
+svd_removed = true
+watts_measured = false
+m4_claimed = false
+
+[kernel]
+repo = "JuniorDeck"
+domain = "media-cad-hardware"
+role = "mechanical_analog_gated_deck_port_geode_scad_and_trit_waveform"
+backend = "trit"
+precision = "I2_S"
+c_symbol = "junior_absmean"                  # Frozen symbol; never rename
+c_kernel_owner = "goldend"
+svd_env_gate = "JUNIOR_SVD"
+fieldcore_n = 32
+fieldcore_cap = 64
+gaia_tick_scale = 0.97
+gaia_tick_floor = 0.35
+ternary_as_key = false                       # Never use I2_S hex as chain addr or KEM key
+parity_on_secret = false
+
+[deck.mechanical]
+port_config = "config/deck_port.toml"
+board_config = "config/deck_board.toml"
+audio_config = "config/deck_audio.toml"
+ardour_lua = "ardour_ext/juniordeck.lua"
+mount_spacing_mm = 24.0                      # 24 mm rigid chassis mounts
+pin_grid_pitch_mm = 2.54                     # 2.54 mm 2x8 pin header grid
+pin_grid_layout = "2x8"
+shell_field_scad = "cad/deck_shell_field.scad" # Full geode field: double rings + flow grooves
+shell_proto_scad = "cad/deck_shell.scad"       # Base prototype ring-only lid (retained)
+dfm_profiles = ["land_workshop", "sea_rugged"] # Watertight binary STL Euler-Poincare proof
+
+[deck.analog_gate]
+validator_fn = "analog_ok"                   # Rejects out-of-range mods before Flagstaff gate
+cv_min_volts = -5.0
+cv_max_volts = 5.0
+audio_vpp = 2.0
+input_impedance_ohms = 10000
+sample_rate_hz = 48000
+require_flagstaff_6_vote_and = true
+gate_script = "scripts/osai_gate_prod.py"
+prod_script = "scripts/deck_port_prod.py"
+
+[deck.trit_waveform]
+wave_module = "web3node/trit_wave.py"        # sin + drift -> clip {-1, 0, +1} -> SHA3 ticket
+ticket_path = "~/.juniorhome/deck/trit_ticket.json"
+deck_ledger = "~/.juniorhome/gaia_mesh/deck.jsonl"
+pi_host_stub = "scripts/deck_pi_host.py"     # Live only if Ardour/Hydrogen on PATH
+omega_ticket_consumer = "docs/DECK_GAMMA.md" # Read-only ticket consumer; never launches Blender/MCU
+agi_ticket_consumer = "docs/DECK_WAVE.md"
+home_rail_binding = "kernel/engines/engr_truss_fea_rail.py" # JuniorHome Rail #18
+
+[mce]
+enabled = true
+federation_role = "federation:active"
+registry_slot_claimed = false
+non_merge_envelopes = true
+allowed_transports = ["127.0.0.1", "AF_UNIX", "local_serial_hid_low_rf"]
+thermal_guard_c = 72.0
+survival_track_c = 84.0
+
+[vaults]
+zero_trust_skip_dirs = [
+  "01_Legal",
+  "02_Assets",
+  "Financial",
+  "juniorcloud-ops",
+  "JuniorSolana",
+  ".obsidian",
+  ".trash",
+  ".git",
+]
+seal_hash_algos = ["sha256", "sha3_256", "blake2b"]
+authoritative_seal = "close_256"
+
+[active_modules]
+juniordeck = true           # This repo: 24mm/2.54mm port, analog_ok CV/Z gate, geode SCAD & trit wave
+juniorhome = true           # Upstream sovereign OS hub, Flagstaff 6-vote AND & Rail #18 host
+juniorland = true           # Land federation peer (Hephaestus STL Euler-Poincare & PETG DFM prover)
+juniorsea = true            # Sea federation peer (sea_rugged hardware profile & Poseidon 5-VP)
+goldend = true              # Authoritative L3 C11/NEON trit kernel & STARS bus
+juniorengrtools = true      # Rail #18 analytical 2D truss FEA & Mars 5 DFM verification
+junioromega = true          # Read-only trit_ticket.json consumer & headless CAD/CAM DAG
+sceneforge = true           # Active CAD viewer & JuniorDrive robotics scene generator
+agi_sdk = true              # Read-only DECK_WAVE ticket consumer & GEP/GEPA swarm evolution
+crispy_mouse = true         # Sibling Sov.PIO HMI rail (hid_on_equity=false)
+web3node = true             # Trit-energy deck.jsonl logger & local commit hash chain (mint=false)
+osai = true                 # Deterministic goldend-osai-omega/1 gate & Flagstaff verifier
+frameforge = false          # Arena fighter core isolated; NOT a CAD/hardware mount surface
+juniorsolana = false        # Archived; hard blocked (JuniorSOL is live)
+
+[servers.juniordeck_stdio]
+protocol = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+transport = "stdio"
+command = "python3"
+args = ["-P", "scripts/deck_port_prod.py", "--mcp-stdio"]
+bind_host = "127.0.0.1"
+allow_network = false
+apply_default = false
+trit_mcu = false
+live = false
+ml_kem = false
+ue5_launch = false
+svd_removed = true
+model_pull = false
+tasks_extension = true
+elicitation_mode = "InputRequiredResult"
+tools = [
+  "deck_port_spec",
+  "deck_analog_ok_check",
+  "deck_mount_flagstaff_eval",
+  "deck_trit_wave_ticket",
+  "deck_stl_dfm_check",
+]
+
+[servers.juniorhome_mce_peer]
+protocol = "goldend-osai-omega/1"
+mcp_spec = "2026-07-28"
+transport = "streamable-http"
+url = "http://127.0.0.1:8765/api/mcp"
+bind_host = "127.0.0.1"
+allow_network = false
+apply_default = false
+ml_kem = false
+ue5_launch = false
+svd_removed = true
+model_pull = false
